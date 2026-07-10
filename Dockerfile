@@ -19,7 +19,9 @@ RUN npm install && npx vite build
 WORKDIR /app/backend
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Production defaults
+ENV ENVIRONMENT=production
+
 # Run
 EXPOSE 10000
-ENV PORT=10000
-CMD ["uvicorn", "run_deploy:app", "--host", "0.0.0.0", "--port", "10000"]
+CMD uvicorn run_deploy:app --host 0.0.0.0 --port ${PORT:-10000}
