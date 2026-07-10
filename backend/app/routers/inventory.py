@@ -1,3 +1,5 @@
+import json
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -77,12 +79,16 @@ async def manage_raw_material(
     current_user: dict = Depends(get_current_user),
 ):
     if data.action == "add":
+        try:
+            user_factories = json.loads(current_user.get("factory_ids", '["all"]'))
+        except (json.JSONDecodeError, TypeError):
+            user_factories = ["all"]
+        default_factory = user_factories[0] if user_factories != ["all"] else "معمل النجوم"
+
         result = await db.execute(
             select(RawMaterial).where(
                 RawMaterial.material_name == data.new_name,
-                RawMaterial.factory_name == current_user.get("factory_ids", ["all"])[0]
-                if current_user.get("factory_ids") != ["all"]
-                else "معمل النجوم",
+                RawMaterial.factory_name == default_factory,
             )
         )
         if result.scalar_one_or_none():
@@ -91,7 +97,7 @@ async def manage_raw_material(
         mat = RawMaterial(
             material_name=data.new_name,
             unit_type=data.unit or "طن",
-            factory_name=current_user.get("factory_ids", ["all"])[0] if current_user.get("factory_ids") != ["all"] else "معمل النجوم",
+            factory_name=default_factory,
         )
         db.add(mat)
 

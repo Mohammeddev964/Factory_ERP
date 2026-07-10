@@ -108,7 +108,7 @@ export function InventoryPage() {
           المواد الخام
         </button>
         <button className={`tab ${tab === "finished" ? "active" : ""}`} onClick={() => setTab("finished")}>
-          الأكواب الجاهزة
+          المواد الجاهزة للبيع
         </button>
       </div>
 
@@ -175,7 +175,7 @@ export function InventoryPage() {
       {/* Finished Goods Table */}
       {tab === "finished" && (
         <div className="card">
-          <h3 style={{ marginBottom: 15 }}>الأكواب الجاهزة للبيع</h3>
+          <h3 style={{ marginBottom: 15 }}>المواد الجاهزة للبيع للبيع</h3>
           <table className="data-table">
             <thead>
               <tr>
@@ -221,7 +221,7 @@ export function InventoryPage() {
             <label>النوع</label>
             <select value={adjType} onChange={(e) => setAdjType(e.target.value)}>
               <option value="raw">مادة خام</option>
-              <option value="finished">كوب جاهز</option>
+              <option value="finished">مادة جاهزة للبيع</option>
             </select>
           </div>
           <div className="form-group">
