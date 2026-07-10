@@ -12,6 +12,7 @@ export interface LoginResponse {
     id: string;
     username: string;
     role: string;
+    permissions: Record<string, string>;
     factory_ids: string[];
   };
 }

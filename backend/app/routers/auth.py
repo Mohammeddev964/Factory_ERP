@@ -14,7 +14,16 @@ from app.core.security import (
     verify_password,
 )
 from app.core.exceptions import UnauthorizedException, BadRequestException
-from app.core.permissions import get_current_user
+from app.core.permissions import get_current_user, ROLE_PERMISSIONS
+
+
+def resolve_permissions(user_permissions_json: str, role: str) -> dict:
+    try:
+        user_perms = json.loads(user_permissions_json) if isinstance(user_permissions_json, str) else user_permissions_json
+    except (json.JSONDecodeError, TypeError):
+        user_perms = {}
+    defaults = ROLE_PERMISSIONS.get(role, {})
+    return {**defaults, **user_perms}
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
@@ -57,6 +66,7 @@ async def login(data: LoginRequest, db: AsyncSession = Depends(get_db)):
             "id": user.id,
             "username": user.username,
             "role": user.role,
+            "permissions": resolve_permissions(user.permissions, user.role),
             "factory_ids": json.loads(user.factory_ids),
         },
     )
@@ -81,4 +91,26 @@ async def refresh(data: RefreshRequest):
 
 @router.get("/me")
 async def get_me(current_user: dict = Depends(get_current_user)):
-    return {"user": current_user}
+    user_permissions = current_user.get("permissions", "{}")
+    try:
+        parsed_permissions = json.loads(user_permissions) if isinstance(user_permissions, str) else user_permissions
+    except (json.JSONDecodeError, TypeError):
+        parsed_permissions = {}
+    role = current_user.get("role", "")
+    defaults = ROLE_PERMISSIONS.get(role, {})
+
+    factory_ids = current_user.get("factory_ids", '["all"]')
+    try:
+        parsed_factories = json.loads(factory_ids) if isinstance(factory_ids, str) else factory_ids
+    except (json.JSONDecodeError, TypeError):
+        parsed_factories = ["all"]
+
+    return {
+        "user": {
+            "id": current_user.get("sub"),
+            "username": current_user.get("username", ""),
+            "role": role,
+            "permissions": {**defaults, **parsed_permissions},
+            "factory_ids": parsed_factories,
+        }
+    }
