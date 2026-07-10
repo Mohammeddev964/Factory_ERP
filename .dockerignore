@@ -4,6 +4,7 @@ node_modules
 __pycache__
 *.pyc
 .env
+frontend/.env
 *.db
 .DS_Store
 .vscode
