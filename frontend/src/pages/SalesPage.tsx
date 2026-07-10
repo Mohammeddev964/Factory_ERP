@@ -12,6 +12,7 @@ interface WalletInfo {
 export function SalesPage() {
   const { factory } = useFactory();
   const isLocked = factory !== "المشتركة" && factory !== "";
+  const defaultFactory = isLocked ? factory : "معمل النجوم";
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [wallets, setWallets] = useState<WalletInfo[]>([]);
   const [newCustomer, setNewCustomer] = useState("");
